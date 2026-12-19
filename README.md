@@ -57,7 +57,14 @@ tools  ── Spring Boot MCP server ──► your AWS account (read-only API c
 
 ## Run locally (no Kubernetes)
 
-Use an AWS profile that can call Bedrock and read IAM policies.
+Use an AWS profile that can call Bedrock and read IAM policies. This script starts both services, waits
+for each one to be ready, and stops both when you press Ctrl+C:
+
+```bash
+AWS_PROFILE=my-profile scripts/run-local.sh
+```
+
+Logs go to `build/run-logs/`. To start the services by hand instead, use two terminals:
 
 ```bash
 # Terminal 1: the MCP tools server on :8081
