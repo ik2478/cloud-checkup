@@ -1,7 +1,7 @@
 # Cloud Checkup
 
 An AI agent that reviews an AWS account against five practices from my AWS Community Day talk,
-*From On-Prem to Cloud: Practical Lessons Learnt After Migration*:
+[*From On-Prem to Cloud: Practical Lessons Learnt After Migration*:](https://ik-builds-dev.netlify.app/blog/on-prem-to-cloud-lessons/)
 
 1. Apply least privilege
 2. Build with CloudFormation
