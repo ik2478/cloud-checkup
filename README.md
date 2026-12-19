@@ -44,7 +44,8 @@ tools  ── Spring Boot MCP server ──► your AWS account (read-only API c
 
 ## Requirements
 
-- JDK 25. If it isn't installed, Gradle downloads it for you (Foojay toolchain resolver).
+- JDK 25.
+- Gradle.
 - An AWS account with access to Claude Sonnet 4.6 in Amazon Bedrock.
 - For Kubernetes: Docker, Helm, and a local cluster (kind, k3d, Docker Desktop or Rancher Desktop).
 
@@ -68,6 +69,9 @@ AWS_PROFILE=my-profile AWS_REGION=us-east-1 ./gradlew :agent:bootRun
 
 Open http://localhost:8080 and ask a question.
 
+<img width="1000" height="564" alt="Screenshot 2026-12-18 at 8 34 33 PM" src="https://github.com/user-attachments/assets/bf949417-6276-496a-b8de-283bd82874c6" />
+
+
 Settings you can change with environment variables:
 
 | Variable | Default | Used by |
@@ -87,6 +91,11 @@ docker build --build-arg MODULE=agent -t cloud-checkup-agent:dev .
 
 # 2. Load them into the cluster (kind example)
 kind load docker-image cloud-checkup-tools:dev cloud-checkup-agent:dev
+
+Other local clusters:
+- k3d: run k3d image import cloud-checkup-tools:dev cloud-checkup-agent:dev instead.
+- Docker Desktop: skip this step, because the cluster uses your local Docker images directly.
+- Rancher Desktop: skip it if Rancher uses the dockerd (moby) engine. With containerd, build the images with nerdctl --namespace k8s.io build instead.
 
 # 3. Give the pods AWS credentials. Use a dedicated IAM user with only the two policies in deploy/iam/.
 kubectl create secret generic aws-credentials \
