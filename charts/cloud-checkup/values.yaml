@@ -1,0 +1,39 @@
+# Defaults for EKS. For a local cluster, also pass -f values-local.yaml.
+
+aws:
+  region: us-east-1
+  # Name of a Secret with AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY.
+  # Leave empty on EKS: Pod Identity gives each pod its role instead.
+  credentialsSecret: ""
+
+agent:
+  image:
+    repository: cloud-checkup-agent
+    tag: dev
+    pullPolicy: IfNotPresent
+  bedrockModelId: global.anthropic.claude-sonnet-4-6
+  serviceAccount:
+    name: cloud-checkup-agent   # link to a role that can call Bedrock (deploy/iam/agent-bedrock-policy.json)
+  service:
+    type: ClusterIP             # keep private: reach it with kubectl port-forward
+    port: 80
+  resources:
+    requests: { cpu: 100m, memory: 384Mi }
+    limits: { memory: 768Mi }
+
+tools:
+  image:
+    repository: cloud-checkup-tools
+    tag: dev
+    pullPolicy: IfNotPresent
+  serviceAccount:
+    name: cloud-checkup-tools   # link to a read-only role (deploy/iam/tools-readonly-policy.json)
+  service:
+    port: 8081
+  resources:
+    requests: { cpu: 100m, memory: 384Mi }
+    limits: { memory: 768Mi }
+
+# Only the agent may call the tools service. Needs a CNI that enforces NetworkPolicy.
+networkPolicy:
+  enabled: true

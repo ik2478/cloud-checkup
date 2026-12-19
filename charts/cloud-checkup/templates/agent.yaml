@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cloud-checkup-agent
+  labels:
+    {{- include "cloud-checkup.labels" . | nindent 4 }}
+    app.kubernetes.io/name: cloud-checkup-agent
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: cloud-checkup-agent
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: cloud-checkup-agent
+    spec:
+      serviceAccountName: {{ .Values.agent.serviceAccount.name }}
+      containers:
+        - name: agent
+          image: "{{ .Values.agent.image.repository }}:{{ .Values.agent.image.tag }}"
+          imagePullPolicy: {{ .Values.agent.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            {{- include "cloud-checkup.awsEnv" . | nindent 12 }}
+            - name: BEDROCK_MODEL_ID
+              value: {{ .Values.agent.bedrockModelId | quote }}
+            - name: TOOLS_URL
+              value: "http://cloud-checkup-tools:{{ .Values.tools.service.port }}"
+          {{- include "cloud-checkup.awsEnvFrom" . | nindent 10 }}
+          {{- include "cloud-checkup.securityContext" . | nindent 10 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: http }
+            initialDelaySeconds: 15
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: http }
+            initialDelaySeconds: 40
+          resources:
+            {{- toYaml .Values.agent.resources | nindent 12 }}
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cloud-checkup-agent
+  labels:
+    {{- include "cloud-checkup.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.agent.service.type }}
+  selector:
+    app.kubernetes.io/name: cloud-checkup-agent
+  ports:
+    - name: http
+      port: {{ .Values.agent.service.port }}
+      targetPort: http
