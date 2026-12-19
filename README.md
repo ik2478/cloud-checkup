@@ -44,8 +44,7 @@ tools  ── Spring Boot MCP server ──► your AWS account (read-only API c
 
 ## Requirements
 
-- JDK 25.
-- Gradle.
+- JDK 25. If it isn't installed, Gradle downloads it for you [Foojay toolchain resolver](https://github.com/ik2478/cloud-checkup/blob/main/settings.gradle.kts#L3).
 - An AWS account with access to Claude Sonnet 4.6 in Amazon Bedrock.
 - For Kubernetes: Docker, Helm, and a local cluster (kind, k3d, Docker Desktop or Rancher Desktop).
 
