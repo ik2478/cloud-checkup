@@ -1,0 +1,10 @@
+# Keep local build output and IDE files out of the image build.
+# Gradle rebuilds everything inside the container.
+.git
+.gradle
+.idea
+**/build
+**/out
+*.iml
+charts
+deploy

@@ -1,0 +1,25 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: cloud-checkup-tools
+  ai:
+    mcp:
+      server:
+        name: cloud-checkup-tools
+        version: 0.1.0
+        type: SYNC
+        protocol: STREAMABLE   # serves the MCP endpoint at POST /mcp
+        annotation-scanner:
+          enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true

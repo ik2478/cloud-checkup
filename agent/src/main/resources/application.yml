@@ -1,0 +1,42 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: cloud-checkup-agent
+  ai:
+    model:
+      chat: bedrock-converse
+    bedrock:
+      aws:
+        region: ${AWS_REGION:us-east-1}
+      converse:
+        chat:
+          # Global cross-Region inference profile for Claude Sonnet 4.6.
+          # Opus 5.5 (global.anthropic.claude-opus-5-5) needs Bedrock model access first.
+          # Check the exact ID in the Bedrock console (Model catalog / Inference profiles).
+          model: ${BEDROCK_MODEL_ID:global.anthropic.claude-sonnet-4-6}
+          max-tokens: 1500
+    mcp:
+      client:
+        name: cloud-checkup-agent
+        type: SYNC
+        request-timeout: 60s
+        streamable-http:
+          connections:
+            cloud-checkup-tools:
+              url: ${TOOLS_URL:http://localhost:8081}
+              endpoint: /mcp
+  web:
+    error:
+      include-message: always
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true

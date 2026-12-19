@@ -1,0 +1,21 @@
+{{- if .Values.networkPolicy.enabled }}
+# The MCP endpoint has no authentication, so only the agent pods may reach it.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: cloud-checkup-tools
+  labels:
+    {{- include "cloud-checkup.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: cloud-checkup-tools
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: cloud-checkup-agent
+      ports:
+        - port: 8081
+{{- end }}

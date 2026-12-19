@@ -1,0 +1,12 @@
+# Overrides for a local cluster (kind, k3d, Docker Desktop, Rancher Desktop).
+# Create the Secret first from a dedicated, read-only IAM user. See README.
+
+aws:
+  credentialsSecret: aws-credentials
+
+agent:
+  image:
+    pullPolicy: Never   # use images loaded into the local cluster
+tools:
+  image:
+    pullPolicy: Never

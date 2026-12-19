@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cloud Checkup</title>
+  <style>
+    :root {
+      --bg: #0d1117; --surface: #161b22; --border: #30363d; --text: #e6edf3;
+      --muted: #9da7b3; --accent: #7ee2a8; --on-accent: #0d1117; --danger: #ff9f7a;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, sans-serif; }
+    main { max-width: 760px; margin: 0 auto; padding: 48px 20px; }
+    .prompt { font-family: ui-monospace, Menlo, monospace; color: var(--accent); margin: 0; }
+    h1 { margin: 8px 0 4px; font-size: 32px; }
+    .lede { margin: 0 0 28px; color: var(--muted); }
+    form { display: flex; flex-direction: column; gap: 10px; }
+    label { font-family: ui-monospace, Menlo, monospace; font-size: 13px; color: var(--muted); }
+    textarea {
+      width: 100%; min-height: 96px; padding: 12px 14px; resize: vertical;
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; font: inherit;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    button {
+      min-height: 44px; padding: 0 18px; border: 0; border-radius: 8px; cursor: pointer;
+      background: var(--accent); color: var(--on-accent); font: 700 14px ui-monospace, Menlo, monospace;
+    }
+    button:disabled { opacity: 0.6; cursor: wait; }
+    .chip {
+      background: transparent; color: var(--text); border: 1px solid var(--border);
+      font-weight: 400; font-family: inherit; min-height: 36px;
+    }
+    .error { color: var(--danger); font-size: 14px; min-height: 1.4em; margin: 0; }
+    #answer {
+      margin-top: 24px; padding: 20px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; white-space: pre-wrap;
+    }
+    #answer[hidden] { display: none; }
+  </style>
+</head>
+<body>
+<main>
+  <p class="prompt">$ ./cloud-checkup</p>
+  <h1>Cloud Checkup</h1>
+  <p class="lede">Ask about your AWS account. Every check is read-only.</p>
+
+  <form id="ask-form">
+    <label for="question">question</label>
+    <textarea id="question" maxlength="1000"
+              placeholder="Which IAM policies have wildcard permissions?"></textarea>
+    <div class="row">
+      <button type="submit" id="ask-button">./ask</button>
+      <button type="button" class="chip" data-question="Which IAM policies have wildcard permissions?">
+        Wildcard IAM policies
+      </button>
+    </div>
+    <p class="error" id="error" role="alert"></p>
+  </form>
+
+  <div id="answer" aria-live="polite" hidden></div>
+</main>
+
+<script>
+  const form = document.getElementById('ask-form');
+  const question = document.getElementById('question');
+  const button = document.getElementById('ask-button');
+  const error = document.getElementById('error');
+  const answer = document.getElementById('answer');
+
+  document.querySelectorAll('[data-question]').forEach(chip => {
+    chip.addEventListener('click', () => {
+      question.value = chip.dataset.question;
+      question.focus();
+    });
+  });
+
+  question.addEventListener('input', () => { error.textContent = ''; });
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const text = question.value.trim();
+    if (!text) {
+      error.textContent = 'Ask a question first.';
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = './checking…';
+    error.textContent = '';
+
+    try {
+      const response = await fetch('/api/ask', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question: text })
+      });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(body.message || body.detail || 'The check failed (' + response.status + ').');
+      }
+      // textContent, never innerHTML: the answer can contain text from your AWS account
+      answer.textContent = body.answer;
+      answer.hidden = false;
+    } catch (e) {
+      error.textContent = e.message;
+    } finally {
+      button.disabled = false;
+      button.textContent = './ask';
+    }
+  });
+</script>
+</body>
+</html>
