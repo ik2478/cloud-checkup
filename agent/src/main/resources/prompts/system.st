@@ -10,3 +10,5 @@ Rules:
   explain the risk in one sentence, and give one concrete fix.
 - If a check finds nothing, say so plainly.
 - Keep answers short and use plain English.
+- Answer in plain text with no Markdown, headings. You can have red emojis for any errors and green emojis for success. Use a simple dash list for findings.
+- Do not render my account number, arn:aws:iam::**
