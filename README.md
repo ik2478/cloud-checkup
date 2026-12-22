@@ -12,6 +12,9 @@ An AI agent that reviews an AWS account against five practices from my AWS Commu
 Ask it a question in plain English, such as *"Which IAM policies have wildcard permissions?"*. It runs
 read-only AWS checks and explains what it finds.
 
+<img width="719" height="373" alt="Screenshot 2026-12-21 at 9 13 20 PM" src="https://github.com/user-attachments/assets/34ed1bdf-260c-4ab9-88b1-269229e535fa" />
+
+
 Follow the build on [ikbuilds.dev](https://ikbuilds.dev).
 
 ## How it works
