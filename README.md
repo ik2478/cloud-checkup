@@ -408,3 +408,7 @@ aws ecr delete-repository --repository-name cloud-checkup-tools --region $REGION
 3. Add a row to the checks table above.
 
 Restart the agent to load the new tool. You don't change any agent code.
+
+## License
+
+[Apache License 2.0](LICENSE)
