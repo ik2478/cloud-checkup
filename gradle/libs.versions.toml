@@ -18,6 +18,7 @@ spring-ai-starter-mcp-client = { module = "org.springframework.ai:spring-ai-star
 spring-ai-starter-mcp-server-webmvc = { module = "org.springframework.ai:spring-ai-starter-mcp-server-webmvc" }
 
 aws-iam = { module = "software.amazon.awssdk:iam" }
+aws-cloudwatchlogs = { module = "software.amazon.awssdk:cloudwatchlogs" }
 jackson2-databind = { module = "com.fasterxml.jackson.core:jackson-databind", version.ref = "jackson2" }
 
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
