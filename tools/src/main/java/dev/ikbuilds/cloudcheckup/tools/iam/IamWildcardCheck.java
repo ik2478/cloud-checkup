@@ -1,5 +1,6 @@
 package dev.ikbuilds.cloudcheckup.tools.iam;
 
+import dev.ikbuilds.cloudcheckup.tools.AccountIds;
 import org.springframework.ai.mcp.annotation.McpTool;
 import org.springframework.stereotype.Component;
 import software.amazon.awssdk.services.iam.IamClient;
@@ -48,7 +49,8 @@ public class IamWildcardCheck {
 
             List<String> issues = analyzer.findIssues(json);
             if (!issues.isEmpty()) {
-                findings.add(new Finding(policy.policyName(), policy.arn(), policy.attachmentCount(), issues));
+                findings.add(new Finding(policy.policyName(), AccountIds.mask(policy.arn()),
+                        policy.attachmentCount(), issues));
             }
         }
         return new WildcardReport(scanned, findings);
