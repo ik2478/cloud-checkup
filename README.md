@@ -41,7 +41,7 @@ tools  ── Spring Boot MCP server ──► your AWS account (read-only API c
 | --- | --- | --- |
 | Least privilege | `find_wildcard_iam_policies` | Done |
 | CloudFormation | Stacks that have drifted | Planned |
-| CloudWatch | Log groups with no retention | Planned |
+| CloudWatch | `find_log_groups_without_retention` | Done |
 | Tested backups | Resources not in a backup plan | Planned |
 | FinOps | Resources missing required tags | Planned |
 
@@ -59,7 +59,7 @@ tools  ── Spring Boot MCP server ──► your AWS account (read-only API c
 
 ## Run locally (no Kubernetes)
 
-Use an AWS profile that can call Bedrock and read IAM policies. This script starts both services, waits
+Use an AWS profile that can call Bedrock, read IAM policies and describe CloudWatch log groups. This script starts both services, waits
 for each one to be ready, and stops both when you press Ctrl+C:
 
 ```bash
@@ -70,7 +70,7 @@ Logs go to `build/run-logs/`. To start the services by hand instead, use two ter
 
 ```bash
 # Terminal 1: the MCP tools server on :8081
-AWS_PROFILE=my-profile ./gradlew :tools:bootRun
+AWS_PROFILE=my-profile AWS_REGION=us-east-1 ./gradlew :tools:bootRun
 
 # Terminal 2: the agent on :8080
 AWS_PROFILE=my-profile AWS_REGION=us-east-1 ./gradlew :agent:bootRun
@@ -128,7 +128,7 @@ Each pod runs as its own ServiceAccount, and Pod Identity links each ServiceAcco
 | ServiceAccount | IAM policy | Can do |
 | --- | --- | --- |
 | `cloud-checkup-agent` | `cloud-checkup-agent-bedrock` | Call Claude Sonnet 4.6 on Bedrock |
-| `cloud-checkup-tools` | `cloud-checkup-tools-readonly` | Read customer managed IAM policies |
+| `cloud-checkup-tools` | `cloud-checkup-tools-readonly` | Read customer managed IAM policies and CloudWatch log group settings |
 
 You need the AWS CLI, `eksctl`, `kubectl`, Helm and Docker. Set these once per terminal session.
 Every command below uses them.
@@ -347,10 +347,19 @@ A good answer says how many policies it scanned and lists any wildcard findings,
 To prove the check works, create a test policy with `"Action": "*"`, ask again, check that
 it's listed, then delete the policy.
 
+To test the log retention check, create a log group with no retention, ask *"Which log groups have no retention?"*,
+check that it's listed, then delete it:
+
+```bash
+aws logs create-log-group --log-group-name /cloud-checkup/test --region $REGION
+aws logs delete-log-group --log-group-name /cloud-checkup/test --region $REGION
+```
+
 | Error | Meaning |
 | --- | --- |
 | `AccessDeniedException` mentioning Bedrock | The agent role can't call the model. Check the agent policy and Bedrock **Model access**. |
 | An answer that mentions `AccessDenied` for IAM | The tools role is missing `cloud-checkup-tools-readonly`. |
+| An answer that mentions `AccessDenied` for `logs:DescribeLogGroups` | The tools policy is an older version. Update it from `deploy/iam/tools-readonly-policy.json` (see step 2). |
 | `ValidationException` or model not found | Wrong model ID or Region. Check `agent.bedrockModelId` and `aws.region`. |
 
 To see what's happening while you ask:

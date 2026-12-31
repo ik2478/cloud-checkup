@@ -9,6 +9,14 @@
         "iam:GetPolicyVersion"
       ],
       "Resource": "*"
+    },
+    {
+      "Sid": "ReadLogGroupSettings",
+      "Effect": "Allow",
+      "Action": [
+        "logs:DescribeLogGroups"
+      ],
+      "Resource": "*"
     }
   ]
 }
